@@ -8,20 +8,23 @@ COPY doca.repo    /etc/yum.repos.d/
 RUN <<EOF
 set -euxo pipefail
 
-    OLD_VERSION=$(grep "^OSTREE_VERSION=" /usr/lib/os-release | cut -d"'" -f2)
-    [ -n "$OLD_VERSION" ] || { echo "Error: Could not extract version from os-release"; exit 1; }
-#    sed -i "s|$OLD_VERSION|$VERSION|g" /usr/lib/os-release
+# Once we move to openshift/os we need to it as well
+# This an workaround for DTK
+# See TODO https://redhat.atlassian.net/browse/COS-4692
+. /usr/lib/os-release && ESCAPED_VER=$(printf '%s\n' "$IMAGE_VERSION" | sed 's/[.[\*^$()+?{|]/\\&/g') && \
+    sed -i "s/${ESCAPED_VER}/${IMAGE_VERSION}-nv/g" /usr/lib/os-release
+
 
 arch="$(uname -m)"
 dnf remove kernel-core --assumeyes
 
 if [ "$arch" = 'aarch64' ]; then
     kernel_name='kernel-64k-core kernel-64k-modules-extra'
-    mlnx_name='mlnx-ofa_kernel-64k-26.07-OFED.26.07.0.7.7.0.kver.6.12.0_259.26.el10nv.2.aarch64 mlnx-ofa_kernel-modules-64k'
+    mlnx_name='mlnx-ofa_kernel-64k-26.07-OFED mlnx-ofa_kernel-modules-64k'
     disable='doca-x86_64'
 else
     kernel_name='kernel-core kernel-modules-extra'
-    mlnx_name='mlnx-ofa_kernel-26.07-OFED.26.07.0.7.7.0.kver.6.12.0_259.26.el10nv.2.x86_64 mlnx-ofa_kernel-modules'
+    mlnx_name='mlnx-ofa_kernel-26.07-OFED mlnx-ofa_kernel-modules'
     disable='doca-aarch64'
 fi
 
@@ -47,8 +50,6 @@ dnf clean all
 # See https://developers.redhat.com/articles/2025/09/23/customize-rhel-coreos-on-cluster-image-mode
 
 mv /var/opt/mellanox /usr/lib/opt; \
-
-
 printf '%s\n' 'L+ /opt/mellanox - - - - /usr/lib/opt/mellanox' > /usr/lib/tmpfiles.d/nvidia-doca.conf
 
 
