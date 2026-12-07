@@ -14,17 +14,17 @@ set -euxo pipefail
 . /usr/lib/os-release && ESCAPED_VER=$(printf '%s\n' "$IMAGE_VERSION" | sed 's/[.[\*^$()+?{|]/\\&/g') && \
     sed -i "s/${ESCAPED_VER}/${IMAGE_VERSION}-nv/g" /usr/lib/os-release
 
-
+KERNEL_VERSION='6.12.0-265.31.el10nv'
 arch="$(uname -m)"
 dnf remove kernel-core --assumeyes
 
 if [ "$arch" = 'aarch64' ]; then
-    kernel_name='kernel-64k-core kernel-64k-modules-extra'
-    mlnx_name='mlnx-ofa_kernel-64k-26.07-OFED mlnx-ofa_kernel-modules-64k'
+    kernel_name="kernel-64k-core${KERNEL_VERSION:+-}${KERNEL_VERSION} kernel-64k-modules-extra${KERNEL_VERSION:+-}${KERNEL_VERSION}"
+    mlnx_name="mlnx-ofa_kernel-64k-26.07-OFED.26.07.0.7.7.0.kver.6.12.0_265.31.el10nv.2.aarch64 mlnx-ofa_kernel-modules-64k-26.07-OFED.26.07.0.7.7.0.kver.6.12.0_265.31.el10nv.2.aarch64"
     disable='doca-x86_64'
 else
-    kernel_name='kernel-core kernel-modules-extra'
-    mlnx_name='mlnx-ofa_kernel-26.07-OFED mlnx-ofa_kernel-modules'
+    kernel_name="kernel-core${KERNEL_VERSION:+-}${KERNEL_VERSION} kernel-modules-extra${KERNEL_VERSION:+-}${KERNEL_VERSION}"
+    mlnx_name="mlnx-ofa_kernel-26.07-OFED.26.07.0.7.7.0.kver.6.12.0_265.31.el10nv.2.x86_64 mlnx-ofa_kernel-modules-26.07-OFED.26.07.0.7.7.0.kver.6.12.0_265.31.el10nv.2.aarch64"
     disable='doca-aarch64'
 fi
 

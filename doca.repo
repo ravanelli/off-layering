@@ -4,6 +4,13 @@ baseurl=https://packages.redhat.com/api/pulp-content/partner-repositories/@partn
 gpgcheck=1
 gpgkey=https://partner-repositories.redhat.com/keys/RPM-GPG-KEY-redhat-partner-nvidia-doca-2 https://partner-repositories.redhat.com/keys/RPM-GPG-KEY-redhat-partner-nvidia-doca-3pq
 
+[doca-rhel-10-candidate]
+name=DOCA Partner Repo rhel-10
+baseurl=https://packages.redhat.com/api/pulp-content/partner-repositories/@partner-repos-nvidia-doca/doca-rhel-10-candidate/rhel-10-$basearch/
+gpgcheck=1
+gpgkey=https://partner-repositories.redhat.com/keys/RPM-GPG-KEY-redhat-partner-nvidia-doca-2 https://partner-repositories.redhat.com/keys/RPM-GPG-KEY-redhat-partner-nvidia-doca-3pq
+includepkgs=mlnx*
+
 [rhel-10.2-supp-eus]
 name=rhel-10.2-supp-eus
 baseurl=https://rhsm-pulp.corp.redhat.com/content/eus/rhel10/10.2/$basearch/supplementary/os/
@@ -13,7 +20,8 @@ enabled=1
 gpgcheck=0
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
 includepkgs=mlnx*,chkconfig*
-excludepkgs=doca*
+excludepkgs=doca*,mlnx*
+
 
 [rhel-10.2-supp]
 name=rhel-10.2-supp
